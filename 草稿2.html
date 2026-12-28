@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Apex · 草稿2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --blue: #2f6dff;
+    --blue-lo: #1f4fd8;
+    --cyan: #7fd4ff;
+    --ink: #eef2fa;
+    --muted: #98a1b4;
+    --dim: #6a7286;
+    --card: #0a0c12;
+    --line: rgba(255, 255, 255, 0.08);
+    --shell: #05070e;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0a63ff;
+    color: var(--ink);
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .frame {
+    padding: 18px 14px 0;
+    background:
+      radial-gradient(120% 60% at 50% 0%, #3b8cff 0%, #0a63ff 45%, #0646c8 100%);
+    min-height: 100vh;
+  }
+
+  .shell {
+    position: relative;
+    max-width: 1440px;
+    margin: 0 auto;
+    border-radius: 22px 22px 0 0;
+    background: var(--shell);
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(150, 200, 255, 0.35), 0 -1px 60px rgba(120, 190, 255, 0.35);
+  }
+
+  /* ---------- ambient background ---------- */
+  .sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .sky .beam {
+    position: absolute;
+    left: 50%;
+    top: -60px;
+    width: 108px;
+    height: 1160px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg,
+      rgba(130, 205, 255, 0.06) 0%,
+      rgba(140, 210, 255, 0.5) 22%,
+      rgba(224, 245, 255, 1) 38%,
+      rgba(150, 210, 255, 0.6) 55%,
+      rgba(70, 140, 255, 0.2) 72%,
+      transparent 92%);
+    filter: blur(16px);
+  }
+
+  .sky .beam-core {
+    position: absolute;
+    left: 50%;
+    top: -40px;
+    width: 12px;
+    height: 980px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(220, 245, 255, 0.75) 26%,
+      #ffffff 42%,
+      rgba(180, 225, 255, 0.5) 62%,
+      transparent 88%);
+    filter: blur(4px);
+  }
+
+  .sky .flare {
+    position: absolute;
+    left: 50%;
+    top: 470px;
+    width: 620px;
+    height: 120px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse at center, rgba(190, 230, 255, 0.55) 0%, rgba(90, 160, 255, 0.18) 40%, transparent 70%);
+    filter: blur(18px);
+  }
+
+  .sky .glow-top {
+    position: absolute;
+    left: 50%;
+    top: -320px;
+    width: 1100px;
+    height: 700px;
+    transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(60, 120, 255, 0.35) 0%, transparent 65%);
+    filter: blur(40px);
+  }
+
+  .sky .glow-app {
+    position: absolute;
+    left: 50%;
+    top: 700px;
+    width: 1200px;
+    height: 700px;
+    transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(40, 90, 220, 0.22) 0%, transparent 68%);
+    filter: blur(40px);
+  }
+
+  /* ---------- nav ---------- */
+  .nav {
+    position: relative;
+    z-index: 5;
+    height: 74px;
+    margin: 22px auto 0;
+    max-width: 1216px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .menu {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 6px;
+    border-radius: 22px;
+    background: rgba(10, 14, 24, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+  }
+
+  .menu a {
+    position: relative;
+    padding: 0 22px;
+    line-height: 32px;
+    font-size: 14px;
+    color: #b9c1d2;
+    text-decoration: none;
+    border-radius: 16px;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+
+  .menu a + a::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 1px;
+    height: 14px;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .menu a:hover { color: #fff; }
+
+  .menu a.on {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .menu a.on::before,
+  .menu a.on + a::before { opacity: 0; }
+
+  .login {
+    height: 40px;
+    padding: 0 26px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #4a86ff 0%, #2b64f5 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: 0 10px 26px -12px rgba(70, 130, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.2s ease;
+  }
+
+  .login:hover { transform: translateY(-1px); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    z-index: 4;
+    padding: 96px 24px 0;
+    text-align: center;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 17px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(12, 18, 32, 0.5);
+    color: #dfe7f5;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    backdrop-filter: blur(8px);
+  }
+
+  h1 {
+    margin: 26px auto 0;
+    max-width: 900px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 65px;
+    line-height: 1.26;
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    color: #e9f2ff;
+    text-shadow: 0 0 60px rgba(120, 190, 255, 0.45);
+  }
+
+  .sub {
+    margin: 34px auto 0;
+    max-width: 760px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #b9c4d8;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 84px auto 0;
+  }
+
+  .hero-actions button {
+    height: 62px;
+    min-width: 196px;
+    padding: 0 44px;
+    border-radius: 31px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .btn-solid {
+    border: 0;
+    background: linear-gradient(180deg, #4a86ff 0%, #2a63f4 100%);
+    color: #fff;
+    box-shadow: 0 12px 28px -14px rgba(70, 130, 255, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  }
+
+  .btn-solid:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 34px -14px rgba(70, 130, 255, 1), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  .btn-soft {
+    border: 1px solid rgba(74, 134, 255, 0.32);
+    background: rgba(47, 109, 255, 0.1);
+    color: #cfe0ff;
+    backdrop-filter: blur(8px);
+  }
+
+  .btn-soft:hover {
+    transform: translateY(-1px);
+    background: rgba(47, 109, 255, 0.18);
+  }
+
+  /* ---------- app mockup ---------- */
+  .app {
+    position: relative;
+    z-index: 4;
+    width: 100%;
+    max-width: 1216px;
+    margin: 46px auto 0;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(140, 180, 255, 0.22);
+    box-shadow:
+      0 40px 120px -40px rgba(0, 30, 90, 0.9),
+      0 0 100px -20px rgba(60, 120, 255, 0.45);
+  }
+
+  .app img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* ---------- features ---------- */
+  .features { position: relative; z-index: 4; padding: 170px 24px 90px; text-align: center; }
+
+  .feat-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 11px;
+    color: #dfe7f5;
+  }
+
+  h2 {
+    margin: 26px auto 0;
+    max-width: 760px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 54px;
+    line-height: 1.2;
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    color: #f0f5ff;
+  }
+
+  .grid2 {
+    margin: 62px auto 0;
+    max-width: 1216px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    text-align: left;
+  }
+
+  .fcard {
+    position: relative;
+    height: 368px;
+    padding: 26px 26px 0;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #0b0e16 0%, #080a11 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+
+  .fcard h3 { margin: 0; font-size: 17px; font-weight: 500; color: #f2f6ff; }
+  .fcard p { margin: 10px 0 0; max-width: 430px; font-size: 12px; line-height: 1.6; color: #8993a7; }
+
+  /* card art */
+  .art { position: absolute; left: 26px; right: 26px; bottom: 0; height: 196px; }
+
+  .art-track {
+    position: absolute;
+    left: 34px;
+    right: 0;
+    bottom: -10px;
+    height: auto;
+    border-radius: 12px 12px 0 0;
+    display: block;
+  }
+
+  .art-track img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .art-gen {
+    position: absolute;
+    left: 40px;
+    right: 0;
+    top: 0;
+    bottom: -20px;
+    border-radius: 12px 12px 0 0;
+    overflow: hidden;
+  }
+
+  .art-gen img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .art-shot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: -20px;
+    border-radius: 12px 12px 0 0;
+    overflow: hidden;
+  }
+
+  .art-shot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  @media (max-width: 1240px) {
+    .grid2 { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="shell">
+    <div class="sky">
+      <i class="glow-top"></i>
+      <i class="beam"></i>
+      <i class="beam-core"></i>
+      <i class="flare"></i>
+      <i class="glow-app"></i>
+    </div>
+
+    <header class="nav">
+      <a class="logo" href="#">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <path d="M13 1.6 24.4 13 13 24.4 1.6 13z" fill="#fff" />
+          <path d="M13 8.4 17.6 13 13 17.6 8.4 13z" fill="#0a1020" />
+        </svg>
+        Apex
+      </a>
+
+      <nav class="menu">
+        <a class="on" href="#">Home</a>
+        <a href="#">Features</a>
+        <a href="#">Pricing</a>
+        <a href="#">Support</a>
+      </nav>
+
+      <a class="login" href="#">Login</a>
+    </header>
+
+    <section class="hero">
+      <span class="tag">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M13 3.5c.2 2.9 1.5 4.3 4.4 4.6-2.9.3-4.2 1.7-4.4 4.6-.2-2.9-1.5-4.3-4.4-4.6 2.9-.3 4.2-1.7 4.4-4.6Z" />
+          <path d="M6.6 13.6c.14 1.9 1 2.8 2.9 3-1.9.2-2.76 1.1-2.9 3-.14-1.9-1-2.8-2.9-3 1.9-.2 2.76-1.1 2.9-3Z" />
+        </svg>
+        Local AI Engine
+      </span>
+
+      <h1>牧马人V2.0.1<br />Strata全新升级版</h1>
+
+      <p class="sub">基于第三代酷睿 Ultra X7 358H 64G 8533MT/s 的测试结果<br />benchmark 输入 64k token prefill 约 600TPS。代码生成时，decode 约 30TPS</p>
+
+      <div class="hero-actions">
+        <button class="btn-solid" type="button">下载</button>
+        <button class="btn-soft" type="button">使用指南</button>
+      </div>
+    </section>
+
+    <section class="app" aria-label="Apex 产品界面预览">
+      <img
+        src="ScreenShot_2026-12-28_155103_491.png"
+        alt="Apex 仪表盘界面"
+        width="2216"
+        height="1353"
+        loading="eager"
+      />
+    </section>
+
+    <section class="features">
+      <span class="feat-tag">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M13 3.5c.2 2.9 1.5 4.3 4.4 4.6-2.9.3-4.2 1.7-4.4 4.6-.2-2.9-1.5-4.3-4.4-4.6 2.9-.3 4.2-1.7 4.4-4.6Z" />
+        </svg>
+        Key feature
+      </span>
+      <h2>牧马人 Qwen3.8-Flash-Next-Strata-Intel 使用指南</h2>
+
+      <div class="grid2">
+        <article class="fcard">
+          <h3>Herdsman中创建本地 API 密钥</h3>
+          <p>操作路径：进入模型控制台 → 打开「API 服务」 → 点击「创建密钥」</p>
+          <div class="art">
+            <div class="art-track">
+              <img src="流程/图片1(3).png" alt="Tracking History 界面" width="1370" height="612" />
+            </div>
+          </div>
+        </article>
+
+        <article class="fcard">
+          <h3>WorkBuddy 左下角头像菜单：点击「设置」</h3>
+          <p>操作路径：打开 WorkBuddy「设置」 → 选择「模型」 → 点击「添加模型」</p>
+          <div class="art">
+            <div class="art-gen">
+              <img src="流程/图片1(4).png" alt="WorkBuddy 设置界面" width="1130" height="847" />
+            </div>
+          </div>
+        </article>
+
+        <article class="fcard">
+          <h3>测试连接并启用模型</h3>
+          <p>操作路径：配置完成后点击「测试连接」 → 提示「连接成功」 → 点击「保存」开始使用</p>
+          <div class="art">
+            <div class="art-shot">
+              <img src="流程/图片1(5).png" alt="Focus Mode 界面" width="1118" height="842" />
+            </div>
+          </div>
+        </article>
+
+        <article class="fcard">
+          <h3>在 WorkBuddy 模型列表的「自定义模型」下选中 Qwen3.8-Flash-Next-Strata-Intel</h3>
+          <p>点击「保存」后，在 WorkBuddy 模型列表的「自定义模型」下选中 Qwen3.8-Flash-Next-Strata-Intel，切换模型后开始对话，回复底部的模型标签显示为 Qwen3.8-Flash-Next-Strata-Intel</p>
+          <div class="art">
+            <div class="art-shot">
+              <img src="流程/图片1(6).png" alt="内容生成界面" width="1169" height="541" />
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>
